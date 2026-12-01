@@ -25,6 +25,7 @@
 		4818DF0AFE0564B942CF60F4 /* FilePermissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F440477CD8FE038E1EB2A1F /* FilePermissions.swift */; };
 		4E76AF3E47E31834D7BEC201 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CB7BD6003D6AE2044130D80 /* SharedDataManager.swift */; };
 		4E88A1148AA85DD1CCB57AA8 /* MailboxCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785F48D68F498C5B57D25AFE /* MailboxCache.swift */; };
+		5D24598D9A1EB61857B993BD /* CitedAnswer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829B5DF74AB0EA949B2014FF /* CitedAnswer.swift */; };
 		61396430326536392D316239382D346637352D386133342D /* AISettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31636134343139632D346639332D346239352D613261612D /* AISettingsView.swift */; };
 		6410B4804DC11F1C4E12AF26 /* LocalLLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2610D3EFB2D5D23FD826606E /* LocalLLM.swift */; };
 		67E296B39CB2628E3A2CE16C /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 715C422C0916234B2233911C /* Cocoa.framework */; };
@@ -36,6 +37,7 @@
 		853BACD9161D5FB8FA638997 /* NovaAIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5FEED7521B8D6FA18DF03E1F /* NovaAIKit */; };
 		8B85640DD5FFDF5C74261917 /* MBoxExplorerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D32F6CD61ACBEADE2914689 /* MBoxExplorerWidget.swift */; };
 		8C5D0179E7B34164E371A337 /* MBox_ExplorerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E193CEF63B5CDA85E716A1C /* MBox_ExplorerTests.swift */; };
+		8D3C1F9DA2CBA49EAFEC0A8C /* CitedAnswerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2768D1F80FEA1B04011DD5 /* CitedAnswerTests.swift */; };
 		8FBC74D4C0911513AFD780F6 /* ConversationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D25730EB8C5F369113033564 /* ConversationModels.swift */; };
 		9494F6F2F3F5CAAF95CCE0B5 /* NovaAIKit in Frameworks */ = {isa = PBXBuildFile; productRef = EF06E9ADDAA8ACA85D3D458E /* NovaAIKit */; };
 		9D789864CBC22747C3237435 /* ConversationDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFA614AC3BD8853D16DB6E9 /* ConversationDatabase.swift */; };
@@ -213,6 +215,7 @@
 		785F48D68F498C5B57D25AFE /* MailboxCache.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MailboxCache.swift; sourceTree = "<group>"; };
 		7A626555D09AC8D8B0588A12 /* SentimentAnalyzer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SentimentAnalyzer.swift; path = AI/Analysis/SentimentAnalyzer.swift; sourceTree = "<group>"; };
 		7C416248D332727979824ABF /* DraftGenerator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DraftGenerator.swift; path = AI/Integration/DraftGenerator.swift; sourceTree = "<group>"; };
+		829B5DF74AB0EA949B2014FF /* CitedAnswer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CitedAnswer.swift; sourceTree = "<group>"; };
 		87A17940EE91B4170B99259A /* NetworkVisualizationView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NetworkVisualizationView.swift; sourceTree = "<group>"; };
 		93353036E959F4AF619A7F93 /* MBox Explorer Widget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "MBox Explorer Widget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9A989BC566E5181DAB386111 /* AutoTagger.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AI/AutoTagger.swift; sourceTree = "<group>"; };
@@ -258,6 +261,7 @@
 		D49684E8221083E6F0CE2A0E /* TinyChatEmbeddingProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TinyChatEmbeddingProvider.swift; path = AI/Embeddings/TinyChatEmbeddingProvider.swift; sourceTree = "<group>"; };
 		D5B3C2D9205F703C1F972B28 /* RelationshipMapper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RelationshipMapper.swift; path = AI/Analysis/RelationshipMapper.swift; sourceTree = "<group>"; };
 		D6BA4837DCC71ECBD7554866 /* WidgetData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
+		DC2768D1F80FEA1B04011DD5 /* CitedAnswerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CitedAnswerTests.swift; sourceTree = "<group>"; };
 		EMB002010000000000000001 /* EmbeddingProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EmbeddingProvider.swift; path = AI/Embeddings/EmbeddingProvider.swift; sourceTree = "<group>"; };
 		EMB002020000000000000001 /* OllamaEmbeddingProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OllamaEmbeddingProvider.swift; path = AI/Embeddings/OllamaEmbeddingProvider.swift; sourceTree = "<group>"; };
 		EMB002030000000000000001 /* MLXEmbeddingProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MLXEmbeddingProvider.swift; path = AI/Embeddings/MLXEmbeddingProvider.swift; sourceTree = "<group>"; };
@@ -390,9 +394,19 @@
 				FE0000000000000000000010 /* OpenRouterFailoverTests.swift */,
 				FE0000000000000000000011 /* SummarizationTests.swift */,
 				4DD11C0365A69B8AACA4D24D /* AIKitAdoptionTests.swift */,
+				DC2768D1F80FEA1B04011DD5 /* CitedAnswerTests.swift */,
 			);
 			name = "MBox ExplorerTests";
 			path = "MBox ExplorerTests";
+			sourceTree = "<group>";
+		};
+		589CE50ADAAD51E5E0DCFA4D /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				829B5DF74AB0EA949B2014FF /* CitedAnswer.swift */,
+			);
+			name = AI;
+			path = AI;
 			sourceTree = "<group>";
 		};
 		A038E172388D07B9E7EB23ED /* Conversation */ = {
@@ -507,6 +521,7 @@
 				54503A623328C982A327062B /* AI */,
 				MD29EAC0C1C9846AF64C0DB3 /* ModernDesign.swift */,
 				7293E3CDEBC8AE4091F8ABC5 /* NovaAPIServer.swift */,
+				589CE50ADAAD51E5E0DCFA4D /* AI */,
 			);
 			path = "MBox Explorer";
 			sourceTree = "<group>";
@@ -830,6 +845,7 @@
 				BA0000000000000000000010 /* OpenRouterFailoverTests.swift in Sources */,
 				BA0000000000000000000011 /* SummarizationTests.swift in Sources */,
 				F29F139D4DAA97B793E849E9 /* AIKitAdoptionTests.swift in Sources */,
+				8D3C1F9DA2CBA49EAFEC0A8C /* CitedAnswerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -956,6 +972,7 @@
 				0C4EECC948EDC2B355058876 /* AppAI.swift in Sources */,
 				1C170FD87607AABE30FC02BF /* AISummarizer.swift in Sources */,
 				A220A54A4EBC2AAB9F8A3CC4 /* BalancedEmbeddingProvider.swift in Sources */,
+				5D24598D9A1EB61857B993BD /* CitedAnswer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

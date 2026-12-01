@@ -68,6 +68,8 @@ class MboxViewModel: ObservableObject {
     @Published var comparisonEmail: Email?
     @Published var layoutMode: WindowStateManager.LayoutMode = WindowStateManager.shared.loadLayoutMode()
     @Published var currentView: ViewMode = .list
+    /// A sidebar view another view asked to switch to (e.g. Ask opening a cited email). ContentView applies and clears it.
+    @Published var sidebarRequest: SidebarItem?
     var loadStartTime: Date?
 
     // Backward-compatible computed properties for existing code
@@ -559,6 +561,15 @@ class MboxViewModel: ObservableObject {
 
     var isFiltered: Bool {
         hasActiveFilters && filteredEmails.count < emails.count
+    }
+
+    /// Shows `email` in the email list: clears filters that hide it, selects it and switches to All Emails.
+    func reveal(_ email: Email) {
+        if !filteredEmails.contains(where: { $0.id == email.id }) {
+            clearAllFilters()
+        }
+        selectedEmail = email
+        sidebarRequest = .allEmails
     }
 
     func selectNextEmail() {

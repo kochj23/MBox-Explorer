@@ -119,6 +119,12 @@ struct ContentView: View {
         ) { result in
             handleFileSelection(result)
         }
+        .onChange(of: viewModel.sidebarRequest) { _, request in
+            if let request {
+                selectedView = request
+                viewModel.sidebarRequest = nil
+            }
+        }
         .onChange(of: showingExportPicker) { oldValue, newValue in
             if newValue {
                 showExportDirectoryPicker()
