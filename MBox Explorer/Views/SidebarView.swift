@@ -25,6 +25,17 @@ struct SidebarView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
+                Button {
+                    viewModel.showingLibrary = true
+                } label: {
+                    Label(viewModel.currentArchive.map { "Library: \($0.name)" } ?? "Archive Library",
+                          systemImage: "books.vertical")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .help("Archives built from folders or a Gmail Takeout; re-import adds only new messages")
+
                 if !viewModel.emails.isEmpty {
                     Button {
                         viewModel.showingExportOptions = true

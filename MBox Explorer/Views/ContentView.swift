@@ -243,6 +243,9 @@ struct SheetsModifier: ViewModifier {
             .sheet(isPresented: $viewModel.showingRedactionTool) {
                 RedactionToolView(viewModel: viewModel, isPresented: $viewModel.showingRedactionTool)
             }
+            .sheet(isPresented: $viewModel.showingLibrary) {
+                LibraryView(viewModel: viewModel, isPresented: $viewModel.showingLibrary)
+            }
             .sheet(isPresented: $viewModel.showingThemeSettings) {
                 ThemeSettingsView(isPresented: $viewModel.showingThemeSettings)
             }

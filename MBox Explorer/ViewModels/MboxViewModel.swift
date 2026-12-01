@@ -37,6 +37,7 @@ class MboxViewModel: ObservableObject {
         var showingEmailComparison = false
         var showingRegexSearch = false
         var showingRedactionTool = false
+        var showingLibrary = false
         var showingThemeSettings = false
         var showOpenPanel = false
         var showExportPanel = false
@@ -263,7 +264,29 @@ class MboxViewModel: ObservableObject {
         }
     }
 
+    var showingLibrary: Bool {
+        get { displayState.showingLibrary }
+        set { displayState.showingLibrary = newValue }
+    }
+
+    /// The library archive currently open (nil when a single file was opened).
+    @Published var currentArchive: LibraryArchive?
+
+    /// Shows a library archive's stored messages (already parsed, so no file is read).
+    func loadArchive(_ archive: LibraryArchive, emails archiveEmails: [Email]) {
+        currentArchive = archive
+        currentFileURL = URL(fileURLWithPath: archive.rootPath)
+        emails = archiveEmails
+        threads = parser.detectThreads(emails: emails)
+        buildSearchIndex()
+        applyFilters()
+        selectedEmail = nil
+        statusMessage = "Opened archive \(archive.name): \(emails.count) emails, \(threads.count) threads"
+        syncWidgetData()
+    }
+
     func loadMboxFile(url: URL) async {
+        currentArchive = nil
         isLoading = true
         loadStartTime = Date()
         showingProgressSheet = true
