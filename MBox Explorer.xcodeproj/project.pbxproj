@@ -736,10 +736,6 @@
 			);
 			name = "MBox Explorer";
 			packageProductDependencies = (
-				9D34114BC0FE26AAA5C473C1 /* MLX */,
-				402E7DA516D5635702279904 /* MLXNN */,
-				5F831EE85EAF7172D784C0A2 /* MLXLLM */,
-				E55044BCE97A1428C9C735D4 /* MLXLMCommon */,
 				EF06E9ADDAA8ACA85D3D458E /* NovaAIKit */,
 			);
 			productName = "MBox Explorer";
@@ -771,8 +767,6 @@
 			);
 			mainGroup = MB0000290000000000000001;
 			packageReferences = (
-				B56769C4D9893B4022FF6C4F /* XCRemoteSwiftPackageReference "mlx-swift" */,
-				E50B584BE2238E76F0CE456C /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
 				E82ED8DA4B15333CCA64AC24 /* XCRemoteSwiftPackageReference "NovaAIKit" */,
 			);
 			productRefGroup = MB0000310000000000000001 /* Products */;
@@ -1304,22 +1298,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		B56769C4D9893B4022FF6C4F /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.30.3;
-			};
-		};
-		E50B584BE2238E76F0CE456C /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 2.30.3;
-			};
-		};
 		E82ED8DA4B15333CCA64AC24 /* XCRemoteSwiftPackageReference "NovaAIKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/kochj23/NovaAIKit.git";
@@ -1331,30 +1309,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		402E7DA516D5635702279904 /* MLXNN */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B56769C4D9893B4022FF6C4F /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLXNN;
-		};
-		5F831EE85EAF7172D784C0A2 /* MLXLLM */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E50B584BE2238E76F0CE456C /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXLLM;
-		};
 		5FEED7521B8D6FA18DF03E1F /* NovaAIKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E82ED8DA4B15333CCA64AC24 /* XCRemoteSwiftPackageReference "NovaAIKit" */;
 			productName = NovaAIKit;
-		};
-		9D34114BC0FE26AAA5C473C1 /* MLX */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B56769C4D9893B4022FF6C4F /* XCRemoteSwiftPackageReference "mlx-swift" */;
-			productName = MLX;
-		};
-		E55044BCE97A1428C9C735D4 /* MLXLMCommon */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E50B584BE2238E76F0CE456C /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXLMCommon;
 		};
 		EF06E9ADDAA8ACA85D3D458E /* NovaAIKit */ = {
 			isa = XCSwiftPackageProductDependency;
