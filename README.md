@@ -21,6 +21,17 @@ Written by Jordan Koch.
 
 ---
 
+<!-- watch-it-play:start -->
+## See it in action
+
+A narrated tour of MBox Explorer (Nova's AI voice; all data on screen is synthetic sample data).
+
+**[MBox Explorer: search, map and ask your email archive](https://www.youtube.com/watch?v=23R1qVRztFQ)**
+
+<a href="https://www.youtube.com/watch?v=23R1qVRztFQ"><img src="https://img.youtube.com/vi/23R1qVRztFQ/hqdefault.jpg" width="640" alt="MBox Explorer: search, map and ask your email archive"></a>
+
+<!-- watch-it-play:end -->
+
 ## Architecture
 
 ```mermaid
