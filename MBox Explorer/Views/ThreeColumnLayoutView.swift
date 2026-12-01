@@ -33,6 +33,9 @@ struct ThreeColumnLayoutView: View {
                     // Ask AI takes full remaining width (no preview pane)
                     AskView(viewModel: viewModel)
                         .frame(maxWidth: .infinity)
+                } else if selectedView == .people {
+                    PeopleView(viewModel: viewModel)
+                        .frame(maxWidth: .infinity)
                 } else if selectedView == .network {
                     // Network visualization takes full remaining width
                     NetworkVisualizationView(emails: viewModel.emails)
