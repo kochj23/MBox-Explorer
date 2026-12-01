@@ -454,6 +454,14 @@ struct RedactTabView: View {
     let options: PIIRedactor.RedactionOptions
     @State private var isRedacting = false
     @State private var showingExportPicker = false
+    @State private var format: OutputFormat = .pdf
+    @State private var resultMessage = ""
+
+    enum OutputFormat: String, CaseIterable {
+        case pdf = "PDF + audit"
+        case eml = "EML files + audit"
+        case text = "Plain text"
+    }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -492,6 +500,24 @@ struct RedactTabView: View {
             .background(Color(NSColor.controlBackgroundColor))
             .cornerRadius(8)
 
+            Picker("Format", selection: $format) {
+                ForEach(OutputFormat.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 420)
+
+            Text(format == .text
+                 ? "One text file, as before (no audit)."
+                 : "Attachments are removed (binary content cannot be redacted). redaction-audit.json records the rules and per-email counts, never the redacted values.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 420)
+
+            if !resultMessage.isEmpty {
+                Text(resultMessage).font(.caption).foregroundColor(.green).textSelection(.enabled)
+            }
+
             Spacer()
         }
         .padding()
@@ -502,10 +528,11 @@ struct RedactTabView: View {
         HStack(spacing: 12) {
             Spacer()
 
-            Button("Export Redacted Emails") {
-                showingExportPicker = true
+            Button(isRedacting ? "Exporting…" : "Export Redacted Emails") {
+                if format == .text { showingExportPicker = true } else { exportWithAudit() }
             }
             .buttonStyle(.borderedProminent)
+            .disabled(isRedacting)
         }
         .padding()
         .fileExporter(
@@ -519,6 +546,41 @@ struct RedactTabView: View {
                 print("Exported redacted emails to: \(url)")
             case .failure(let error):
                 print("Export failed: \(error)")
+            }
+        }
+    }
+}
+
+extension RedactTabView {
+    /// PDF or EML export with an audit trail into a new folder inside the folder the user picks.
+    fileprivate func exportWithAudit() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = "Export Here"
+        panel.message = "Choose where to create the redacted export folder"
+        panel.begin { response in
+            guard response == .OK, let base = panel.url else { return }
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+            let folder = base.appendingPathComponent("Redacted Export \(stamp)", isDirectory: true)
+            let emails = viewModel.emails
+            let opts = options
+            let fmt: RedactedExportFormat = format == .eml ? .eml : .pdf
+            isRedacting = true
+            Task.detached(priority: .userInitiated) {
+                let result: String
+                do {
+                    let audit = try RedactedExporter.export(emails, options: opts, format: fmt, to: folder)
+                    result = "Exported \(audit.emailCount) emails (\(audit.redactionCount) redactions, \(audit.attachmentsRemoved) attachments removed) to \(folder.lastPathComponent)"
+                } catch {
+                    result = "Export failed: \(error.localizedDescription)"
+                }
+                await MainActor.run {
+                    resultMessage = result
+                    isRedacting = false
+                    if !result.hasPrefix("Export failed") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                }
             }
         }
     }

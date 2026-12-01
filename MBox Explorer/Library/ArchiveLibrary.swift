@@ -44,6 +44,15 @@ struct LibraryImportReport: Equatable {
     }
 }
 
+/// A message that appears in more than one archive.
+struct CrossArchiveDuplicate: Identifiable, Hashable {
+    let messageKey: String
+    let subject: String
+    let from: String
+    let archiveNames: [String]
+    var id: String { messageKey }
+}
+
 enum LibraryError: LocalizedError, Equatable {
     case notFound(String)
     case invalidRoot(String)
@@ -97,6 +106,11 @@ final class ArchiveLibrary: @unchecked Sendable {
             PRIMARY KEY (archive_id, message_key)
         );
         CREATE INDEX IF NOT EXISTS idx_messages_key ON messages(message_key);
+        CREATE TABLE IF NOT EXISTS export_audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, created_at REAL NOT NULL, format TEXT NOT NULL,
+            destination TEXT NOT NULL, email_count INTEGER NOT NULL, redaction_count INTEGER NOT NULL,
+            detail_json TEXT NOT NULL
+        );
         """)
     }
 
@@ -318,6 +332,50 @@ final class ArchiveLibrary: @unchecked Sendable {
 
     private func touch(_ archiveID: String) throws {
         try run("UPDATE archives SET last_import_at = ? WHERE id = ?", [.real(Date().timeIntervalSince1970), .text(archiveID)])
+    }
+
+    // MARK: - Duplicates across archives
+
+    /// Messages stored in more than one archive (same Message-ID or content hash), most widespread first.
+    func crossArchiveDuplicates(limit: Int = 500) -> [CrossArchiveDuplicate] {
+        query("""
+        SELECT m.message_key, MAX(m.subject), MAX(m.from_address), GROUP_CONCAT(a.name, '\u{1F}')
+        FROM messages m JOIN archives a ON a.id = m.archive_id
+        GROUP BY m.message_key HAVING COUNT(DISTINCT m.archive_id) > 1
+        ORDER BY COUNT(DISTINCT m.archive_id) DESC, MAX(m.date_ts) DESC LIMIT ?
+        """, [.int(Int64(limit))]) { st in
+            CrossArchiveDuplicate(messageKey: Self.text(st, 0), subject: Self.text(st, 1), from: Self.text(st, 2),
+                                  archiveNames: Array(Set(Self.text(st, 3).components(separatedBy: "\u{1F}"))).sorted())
+        }
+    }
+
+    // MARK: - Export audit trail
+
+    /// Records a redacted export. `detailJSON` holds per-email redaction counts and hashes, never the redacted values.
+    func recordExportAudit(format: String, destination: String, emailCount: Int, redactionCount: Int, detailJSON: String) throws {
+        try run("""
+            INSERT INTO export_audit (created_at, format, destination, email_count, redaction_count, detail_json)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """, [.real(Date().timeIntervalSince1970), .text(format), .text(destination),
+                  .int(Int64(emailCount)), .int(Int64(redactionCount)), .text(detailJSON)])
+    }
+
+    struct AuditRow: Identifiable, Hashable {
+        let id: Int64
+        let createdAt: Date
+        let format: String
+        let destination: String
+        let emailCount: Int
+        let redactionCount: Int
+    }
+
+    func exportAudits(limit: Int = 100) -> [AuditRow] {
+        query("SELECT id, created_at, format, destination, email_count, redaction_count FROM export_audit ORDER BY id DESC LIMIT ?",
+              [.int(Int64(limit))]) { st in
+            AuditRow(id: sqlite3_column_int64(st, 0), createdAt: Date(timeIntervalSince1970: sqlite3_column_double(st, 1)),
+                     format: Self.text(st, 2), destination: Self.text(st, 3),
+                     emailCount: Int(sqlite3_column_int64(st, 4)), redactionCount: Int(sqlite3_column_int64(st, 5)))
+        }
     }
 
     // MARK: - SQLite helpers (all on the serial queue)

@@ -253,10 +253,9 @@ struct SheetsModifier: ViewModifier {
             .sheet(isPresented: $viewModel.showingThemeSettings) {
                 ThemeSettingsView(isPresented: $viewModel.showingThemeSettings)
             }
-            // Note: Add DuplicatesView.swift to Xcode project to enable this feature
-            // .sheet(isPresented: $viewModel.showingDuplicates) {
-            //     DuplicatesView(viewModel: viewModel)
-            // }
+            .sheet(isPresented: $viewModel.showingDuplicates) {
+                DuplicatesView(viewModel: viewModel)
+            }
             .alert(alertManager.alertTitle, isPresented: $alertManager.showingAlert) {
                 Button("OK", role: .cancel) { }
                 if !alertManager.detailsText.isEmpty {

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0060E523835F69E77DC40F8D /* HypotheticalAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F4FE314B120E4916E4FEA7A /* HypotheticalAnalyzer.swift */; };
 		050AE07D9F0290A9C9B59841 /* CommitmentTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408098289A40C753C412475A /* CommitmentTracker.swift */; };
+		091CEC73C335B62EBC249440 /* RedactedExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F7A3A4037D343F8C7619FDB /* RedactedExportTests.swift */; };
 		0ACC5F34C57FEAFED5D7DF30 /* DecisionArchaeologist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 747630C04E4FCF77DDE62867 /* DecisionArchaeologist.swift */; };
 		0C4EECC948EDC2B355058876 /* AppAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C84E97BF99CD138084AD6CF /* AppAI.swift */; };
 		12DE38BA3A71B50A678A12B3 /* PersonaChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6531667EE7C788EA76F5A0F /* PersonaChat.swift */; };
@@ -33,6 +34,7 @@
 		61396430326536392D316239382D346637352D386133342D /* AISettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31636134343139632D346639332D346239352D613261612D /* AISettingsView.swift */; };
 		6410B4804DC11F1C4E12AF26 /* LocalLLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2610D3EFB2D5D23FD826606E /* LocalLLM.swift */; };
 		67E296B39CB2628E3A2CE16C /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 715C422C0916234B2233911C /* Cocoa.framework */; };
+		6BC948A5F6E077468266B489 /* RedactedExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0331DA053357D8948A0A5B28 /* RedactedExporter.swift */; };
 		7336AEFE6B1ED83EACCA7299 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 715C422C0916234B2233911C /* Cocoa.framework */; };
 		7429AB6CBDDD02C5987FA061 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 662E8C9DD82C2B56DBEF1F9C /* LibraryView.swift */; };
 		7EC7E7955FB707BAE5BA53F9 /* EmailSummarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CD59F1BF5CEC75B95A34CBD /* EmailSummarizer.swift */; };
@@ -189,6 +191,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0331DA053357D8948A0A5B28 /* RedactedExporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RedactedExporter.swift; sourceTree = "<group>"; };
 		079E96CC45CDE63932C5618D /* OpenWebUIEmbeddingProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OpenWebUIEmbeddingProvider.swift; path = AI/Embeddings/OpenWebUIEmbeddingProvider.swift; sourceTree = "<group>"; };
 		0C84E97BF99CD138084AD6CF /* AppAI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AI/AppAI.swift; sourceTree = "<group>"; };
 		115D4C75DA6C34BE59C9CBB5 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -196,6 +199,7 @@
 		1D32F6CD61ACBEADE2914689 /* MBoxExplorerWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MBoxExplorerWidget.swift; sourceTree = "<group>"; };
 		1DA6206E86CAEFE924E9D19C /* AskView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
 		1F440477CD8FE038E1EB2A1F /* FilePermissions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FilePermissions.swift; sourceTree = "<group>"; };
+		1F7A3A4037D343F8C7619FDB /* RedactedExportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RedactedExportTests.swift; sourceTree = "<group>"; };
 		254C3D82E413E5E40929B945 /* AppVersion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
 		25ACFE0E46E831D381EB3E35 /* EmailSearchAgent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EmailSearchAgent.swift; path = AI/Integration/EmailSearchAgent.swift; sourceTree = "<group>"; };
 		2610D3EFB2D5D23FD826606E /* LocalLLM.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AI/LocalLLM.swift; sourceTree = "<group>"; };
@@ -423,6 +427,7 @@
 				CA81353AE517182CA180C8D2 /* ArchiveLibraryTests.swift */,
 				C510475FC8A469CD45AD9226 /* AttachmentSearchTests.swift */,
 				359A33EFF7E0FFBB2FB0C87A /* PeopleIndexTests.swift */,
+				1F7A3A4037D343F8C7619FDB /* RedactedExportTests.swift */,
 			);
 			name = "MBox ExplorerTests";
 			path = "MBox ExplorerTests";
@@ -435,6 +440,15 @@
 			);
 			name = AI;
 			path = AI;
+			sourceTree = "<group>";
+		};
+		6758063CD51F1B87A5EB7022 /* Redaction */ = {
+			isa = PBXGroup;
+			children = (
+				0331DA053357D8948A0A5B28 /* RedactedExporter.swift */,
+			);
+			name = Redaction;
+			path = Redaction;
 			sourceTree = "<group>";
 		};
 		A038E172388D07B9E7EB23ED /* Conversation */ = {
@@ -573,6 +587,7 @@
 				B5B1C9E6750583BB0086C9C5 /* Library */,
 				29D527EFDC1C1F4B4B0D36F4 /* Attachments */,
 				FB8BFBADC77E71D37F372245 /* People */,
+				6758063CD51F1B87A5EB7022 /* Redaction */,
 			);
 			path = "MBox Explorer";
 			sourceTree = "<group>";
@@ -900,6 +915,7 @@
 				40C633640B09694EDE801426 /* ArchiveLibraryTests.swift in Sources */,
 				3D964F9A3909681545F8EF16 /* AttachmentSearchTests.swift in Sources */,
 				8974937B429A346B627FF9E7 /* PeopleIndexTests.swift in Sources */,
+				091CEC73C335B62EBC249440 /* RedactedExportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1032,6 +1048,7 @@
 				AD8F39D90599A626129FD2FD /* MIMEAttachments.swift in Sources */,
 				80479A1C9791FBBB0630D714 /* PeopleIndex.swift in Sources */,
 				5399FBF82F3CE3655845F053 /* PeopleView.swift in Sources */,
+				6BC948A5F6E077468266B489 /* RedactedExporter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
