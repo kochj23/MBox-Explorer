@@ -189,6 +189,43 @@ class AttachmentManager {
         try manifest.write(to: manifestURL, atomically: true, encoding: .utf8)
     }
 
+    /// The attachment's decoded data, from its email's MIME body (nil when it cannot be decoded).
+    static func decoded(_ info: ExtendedAttachmentInfo) -> DecodedAttachment? {
+        let all = MIMEDecoder.attachments(inBody: info.email.body)
+        return all.first { $0.filename == info.filename } ?? all.first { $0.safeFilename == MIMEDecoder.safeFilename(info.filename) }
+    }
+
+    /// Writes the decodable attachments into `directory` with sanitized, de-duplicated names (never outside it).
+    /// Returns how many files were written.
+    @discardableResult
+    static func exportFiles(_ attachments: [ExtendedAttachmentInfo], to directory: URL) throws -> Int {
+        var used = Set<String>()
+        var written = 0
+        let base = directory.standardizedFileURL
+        for info in attachments {
+            guard let decoded = decoded(info) else { continue }
+            let name = uniqueName(decoded.safeFilename, used: &used)
+            let target = base.appendingPathComponent(name).standardizedFileURL
+            guard target.deletingLastPathComponent().path == base.path else { continue }
+            try decoded.data.write(to: target, options: .atomic)
+            written += 1
+        }
+        return written
+    }
+
+    static func uniqueName(_ name: String, used: inout Set<String>) -> String {
+        var candidate = name
+        var n = 2
+        let ext = (name as NSString).pathExtension
+        let stem = (name as NSString).deletingPathExtension
+        while used.contains(candidate.lowercased()) {
+            candidate = ext.isEmpty ? "\(stem) \(n)" : "\(stem) \(n).\(ext)"
+            n += 1
+        }
+        used.insert(candidate.lowercased())
+        return candidate
+    }
+
     static func getStatistics(from attachments: [ExtendedAttachmentInfo]) -> AttachmentStatistics {
         let totalCount = attachments.count
         let totalSize = attachments.compactMap { $0.size }.reduce(0, +)

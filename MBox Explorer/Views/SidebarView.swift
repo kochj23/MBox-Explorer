@@ -25,6 +25,17 @@ struct SidebarView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
+                Button {
+                    viewModel.showingLibrary = true
+                } label: {
+                    Label(viewModel.currentArchive.map { "Library: \($0.name)" } ?? "Archive Library",
+                          systemImage: "books.vertical")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .help("Archives built from folders or a Gmail Takeout; re-import adds only new messages")
+
                 if !viewModel.emails.isEmpty {
                     Button {
                         viewModel.showingExportOptions = true
@@ -95,7 +106,7 @@ struct SidebarView: View {
                         .padding(.horizontal)
                         .padding(.top, 8)
 
-                    ForEach([SidebarItem.allEmails, .ask, .network, .attachments, .analytics, .operations], id: \.self) { item in
+                    ForEach([SidebarItem.allEmails, .ask, .people, .network, .attachments, .analytics, .operations], id: \.self) { item in
                         Button(action: { selectedView = item }) {
                             HStack {
                                 Label(item.rawValue, systemImage: icon(for: item))
@@ -165,6 +176,7 @@ struct SidebarView: View {
         case .allEmails: return "envelope.fill"
         case .ask: return "sparkles"
         case .network: return "point.3.connected.trianglepath.dotted"
+        case .people: return "person.2.fill"
         case .attachments: return "paperclip"
         case .analytics: return "chart.bar.xaxis"
         case .operations: return "scissors"

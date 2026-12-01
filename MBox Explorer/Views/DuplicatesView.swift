@@ -13,6 +13,13 @@ struct DuplicatesView: View {
     @State private var duplicates: [(String, [Email])] = []
     @State private var showingRemovalConfirmation = false
     @State private var removedCount = 0
+    @State private var scope: Scope = .mailbox
+    @State private var crossArchive: [CrossArchiveDuplicate] = []
+
+    enum Scope: String, CaseIterable {
+        case mailbox = "This Mailbox"
+        case library = "Across Library Archives"
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,10 +37,19 @@ struct DuplicatesView: View {
             .padding()
             .background(Color(NSColor.controlBackgroundColor))
 
+            Picker("", selection: $scope) {
+                ForEach(Scope.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+
             Divider()
 
             // Content
-            if duplicates.isEmpty {
+            if scope == .library {
+                crossArchiveList
+            } else if duplicates.isEmpty {
                 VStack(spacing: 20) {
                     Spacer()
 
@@ -143,6 +159,7 @@ struct DuplicatesView: View {
         .frame(width: 700, height: 600)
         .onAppear {
             duplicates = viewModel.detectDuplicates()
+            crossArchive = ArchiveLibrary.shared.crossArchiveDuplicates()
         }
         .alert("Duplicates Removed", isPresented: $showingRemovalConfirmation) {
             Button("OK") {
@@ -150,6 +167,35 @@ struct DuplicatesView: View {
             }
         } message: {
             Text("Successfully removed \(removedCount) duplicate emails")
+        }
+    }
+
+    /// Messages (same Message-ID, or same content when there is none) stored in more than one library archive.
+    @ViewBuilder
+    private var crossArchiveList: some View {
+        if crossArchive.isEmpty {
+            ContentUnavailableView("No Duplicates Across Archives", systemImage: "checkmark.circle",
+                                   description: Text("No message is stored in more than one archive in the Archive Library."))
+                .frame(maxHeight: .infinity)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(crossArchive.count) messages appear in more than one archive")
+                    .font(.headline)
+                    .padding()
+                List(crossArchive) { dup in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(dup.subject.isEmpty ? "(no subject)" : dup.subject).font(.headline)
+                        Text(dup.from).font(.subheadline).foregroundColor(.secondary)
+                        HStack(spacing: 6) {
+                            Image(systemName: "archivebox")
+                            Text(dup.archiveNames.joined(separator: " · "))
+                        }
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
         }
     }
 

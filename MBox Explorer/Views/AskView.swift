@@ -363,8 +363,8 @@ struct AskView: View {
                     .foregroundColor(.secondary)
             }
 
-            // Answer
-            Text(item.answer)
+            // Answer: [n] citations are links to the exact emails used
+            Text(Self.linkedAnswer(item))
                 .font(.system(size: 13))
                 .foregroundColor(.primary)
                 .textSelection(.enabled)
@@ -374,10 +374,17 @@ struct AskView: View {
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.blue.opacity(0.1))
                 )
+                .environment(\.openURL, OpenURLAction { url in
+                    guard let n = CitationEngine.number(from: url) else { return .discarded }
+                    openSource(number: n, in: item)
+                    return .handled
+                })
+
+            citationSummary(item)
 
             // Sources section
             if !item.sources.isEmpty {
-                sourcesSection(item.sources)
+                sourcesSection(item)
             }
 
             // Processing info
@@ -398,8 +405,44 @@ struct AskView: View {
         )
     }
 
-    private func sourcesSection(_ sources: [SearchResult]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    /// The answer as Markdown with each valid [n] turned into an in-app link.
+    static func linkedAnswer(_ item: QueryHistoryItem) -> AttributedString {
+        CitationEngine.attributedAnswer(item.answer, sourceCount: item.sources.count)
+    }
+
+    @ViewBuilder
+    private func citationSummary(_ item: QueryHistoryItem) -> some View {
+        if !item.sources.isEmpty {
+            HStack(spacing: 6) {
+                Image(systemName: item.citations.isEmpty ? "exclamationmark.circle" : "link")
+                    .font(.caption2)
+                Text(item.citations.isEmpty
+                     ? "This answer does not cite specific emails. The retrieved emails are listed below."
+                     : "Cites \(item.citations.count) of \(item.sources.count) retrieved emails. Click a [number] to open it.")
+                    .font(.caption2)
+            }
+            .foregroundColor(item.citations.isEmpty ? .orange : .secondary)
+        }
+    }
+
+    /// Opens source `number` of an answer in the email list.
+    private func openSource(number: Int, in item: QueryHistoryItem) {
+        guard number >= 1, number <= item.sources.count else { return }
+        openSource(item.sources[number - 1])
+    }
+
+    private func openSource(_ source: SearchResult) {
+        if let email = EmailLocator.email(for: source, in: viewModel.emails) {
+            viewModel.reveal(email)
+        } else {
+            viewModel.statusMessage = "That email is not in the loaded archive."
+        }
+    }
+
+    private func sourcesSection(_ item: QueryHistoryItem) -> some View {
+        let sources = item.sources
+        let cited = Set(item.citations.map(\.number))
+        return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Sources (\(sources.count) emails)")
                     .font(.caption)
@@ -417,19 +460,23 @@ struct AskView: View {
             // Show first 3 or all if expanded
             let displaySources = showSourcesPanel ? sources : Array(sources.prefix(3))
 
-            ForEach(displaySources) { source in
-                sourceRow(source)
+            ForEach(Array(displaySources.enumerated()), id: \.element.id) { index, source in
+                sourceRow(source, number: index + 1, cited: cited.contains(index + 1))
             }
         }
     }
 
-    private func sourceRow(_ source: SearchResult) -> some View {
+    private func sourceRow(_ source: SearchResult, number: Int, cited: Bool) -> some View {
         Button(action: {
-            // TODO: Navigate to email in main view
             selectedSource = source
+            openSource(source)
         }) {
             HStack(spacing: 8) {
-                Image(systemName: "envelope.fill")
+                Text("[\(number)]")
+                    .font(.system(.caption, design: .monospaced).weight(cited ? .bold : .regular))
+                    .foregroundColor(cited ? .accentColor : .secondary)
+                    .frame(minWidth: 28, alignment: .leading)
+                Image(systemName: cited ? "envelope.badge.fill" : "envelope.fill")
                     .font(.caption)
                     .foregroundColor(.blue)
 
@@ -439,7 +486,7 @@ struct AskView: View {
                         .foregroundColor(.primary)
                         .lineLimit(1)
 
-                    Text("\(source.from) • \(source.date)")
+                    Text("\(source.from) • \(source.date)\(cited ? " • cited" : "")")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -605,7 +652,8 @@ struct AskView: View {
                         sources: ragResult.sourcesUsed,
                         timestamp: Date(),
                         questionType: ragResult.questionType,
-                        processingTime: ragResult.processingTime
+                        processingTime: ragResult.processingTime,
+                        citations: ragResult.citations
                     ),
                     at: 0
                 )
@@ -646,14 +694,17 @@ struct QueryHistoryItem: Identifiable {
     let timestamp: Date
     let questionType: QuestionType?
     let processingTime: TimeInterval?
+    /// The sources the answer cites, by their [number].
+    let citations: [AnswerCitation]
 
-    init(question: String, answer: String, sources: [SearchResult], timestamp: Date, questionType: QuestionType? = nil, processingTime: TimeInterval? = nil) {
+    init(question: String, answer: String, sources: [SearchResult], timestamp: Date, questionType: QuestionType? = nil, processingTime: TimeInterval? = nil, citations: [AnswerCitation] = []) {
         self.question = question
         self.answer = answer
         self.sources = sources
         self.timestamp = timestamp
         self.questionType = questionType
         self.processingTime = processingTime
+        self.citations = citations
     }
 }
 

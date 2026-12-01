@@ -5,6 +5,41 @@ All notable changes to MBox Explorer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-01
+
+### Added
+- **Cited answers in Ask.** Retrieved emails are numbered [1]..[n] in the prompt; the answer cites them and each
+  [n] is a link that opens that exact email (filters that hide it are cleared). Sources show their number and
+  whether the answer cited them. Citations to sources that were not sent are rejected (re-asked once, then the
+  built-in answer). With AI off, the built-in answer cites its matches too. Only citation links are clickable.
+- **Archive Library with incremental re-import.** Add a folder of .mbox/.eml/.emlx files, a single mail file, or a
+  Gmail Takeout folder or .zip as a named archive. "Import New" skips files whose size and modification date have
+  not changed and stores only messages it has not seen (Message-ID, or a SHA-256 content hash). Archives open
+  instantly from SQLite (`library.db`, owner-only) and keep stable message IDs, so the semantic index resumes.
+- **Search inside attachments.** Attachments are decoded from the MIME body and their text extracted on this Mac:
+  PDFKit (PDF), Vision OCR (images), NSAttributedString (.docx/.doc/.rtf), Office Open XML parts (.xlsx/.pptx).
+  The text is stored in an FTS5 index (`attachments.db`) and feeds the main search and Ask. Attachment export now
+  saves the real files.
+- **People view.** Every correspondent with sent/received counts, first and last contact, a messages-per-month
+  chart, who they email and who emails them, and their messages; optional AI profile through AppAI.
+- **Duplicates across archives** in Find Duplicates, and **redacted export to PDF or EML** with
+  `redaction-audit.json` (rules, per-email counts by PII type, attachments removed, hashed message keys; never the
+  redacted values), also recorded in the library database.
+
+### Fixed
+- Xcode 27 builds: the widget target had app-group entitlements with an ad-hoc identity, so every build and test
+  run failed; it now signs with the development team like the app.
+- Dropped the unused mlx-swift / mlx-swift-lm packages (nothing imported them; they added four third-party
+  warnings and build time).
+- Ask search results carried the Message-ID instead of the email's ID, so sources could not be opened.
+- The attachment searcher indexed empty data and never found anything.
+- The Find Duplicates button did nothing (its sheet was commented out).
+- Person profiles matched addresses by substring (bob@ also counted jimbob@'s mail).
+
+### Tests
+- 259 tests, all passing (60 new: CitedAnswerTests, ArchiveLibraryTests, AttachmentSearchTests, PeopleIndexTests,
+  RedactedExportTests).
+
 ## [2.4.0] - 2026-11-11
 
 ### Changed

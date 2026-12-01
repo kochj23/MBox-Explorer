@@ -215,6 +215,8 @@ class VectorDatabase: ObservableObject {
 
         var processedCount = 0
         var cancelled = false
+        // Text extracted from attachments (when indexed) is searchable in Ask too.
+        let attachmentTexts = AttachmentIndex.shared.texts(for: Set(pending.lazy.filter(\.hasAttachments).map(\.id)))
 
         for batch in batches {
             if indexCancellationRequested { cancelled = true; break }
@@ -261,7 +263,8 @@ class VectorDatabase: ObservableObject {
             for (index, emailData) in emailDataForIndexing.enumerated() {
                 if indexCancellationRequested { cancelled = true; break }
                 let embedding = embeddings.count > index ? embeddings[index] : nil
-                indexEmailSync(emailData.email, embedding: embedding, metadataJSON: emailData.metadataJSON)
+                indexEmailSync(emailData.email, embedding: embedding, metadataJSON: emailData.metadataJSON,
+                               attachmentText: attachmentTexts[emailData.email.id])
 
                 processedCount += 1
                 let progress = Double(processedCount) / Double(pending.count)
@@ -283,7 +286,8 @@ class VectorDatabase: ObservableObject {
     }
 
     /// Synchronously index an email on the serial dbQueue - THREAD SAFE
-    private func indexEmailSync(_ email: Email, embedding: [Float]?, metadataJSON: String) {
+    private func indexEmailSync(_ email: Email, embedding: [Float]?, metadataJSON: String, attachmentText: String? = nil) {
+        let content = attachmentText.map { email.body + "\n\n[Attachment text]\n" + $0 } ?? email.body
         dbQueue.sync {
             let insertSQL = """
             INSERT OR REPLACE INTO email_vectors (id, email_id, content, embedding, from_address, subject, date, metadata)
@@ -297,7 +301,7 @@ class VectorDatabase: ObservableObject {
                 // SQLITE_TRANSIENT tells SQLite to make its own copy immediately
                 sqlite3_bind_text(statement, 1, email.id.uuidString, -1, SQLITE_TRANSIENT)
                 sqlite3_bind_text(statement, 2, email.messageId, -1, SQLITE_TRANSIENT)
-                sqlite3_bind_text(statement, 3, email.body, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(statement, 3, content, -1, SQLITE_TRANSIENT)
 
                 // Store embedding as BLOB
                 if let embedding = embedding {
@@ -380,7 +384,7 @@ class VectorDatabase: ObservableObject {
 
             // Get a mix of recent and varied emails
             let sampleSQL = """
-            SELECT email_id, content, from_address, subject, date
+            SELECT email_id, content, from_address, subject, date, id
             FROM email_vectors
             ORDER BY date DESC
             LIMIT ?;
@@ -405,6 +409,7 @@ class VectorDatabase: ObservableObject {
                     let subject = String(cString: subjectPtr)
                     let dateString = String(cString: datePtr)
                     let snippet = String(content.prefix(300))
+                    let uuid = sqlite3_column_text(statement, 5).map { String(cString: $0) } ?? ""
 
                     results.append(SearchResult(
                         emailId: emailId,
@@ -413,7 +418,8 @@ class VectorDatabase: ObservableObject {
                         subject: subject,
                         date: dateString,
                         snippet: snippet,
-                        score: 0.5  // Lower score since it's a sample, not a match
+                        score: 0.5,  // Lower score since it's a sample, not a match
+                        emailUUID: uuid
                     ))
                 }
             }
@@ -429,8 +435,8 @@ class VectorDatabase: ObservableObject {
         let queryEmbedding = try await embeddingManager.generateEmbedding(for: query)
 
         // Fetch all email embeddings from database - on serial queue
-        let emailData: [(id: String, from: String, subject: String, date: String, content: String, embedding: [Float])] = dbQueue.sync {
-            var data: [(id: String, from: String, subject: String, date: String, content: String, embedding: [Float])] = []
+        let emailData: [(id: String, uuid: String, from: String, subject: String, date: String, content: String, embedding: [Float])] = dbQueue.sync {
+            var data: [(id: String, uuid: String, from: String, subject: String, date: String, content: String, embedding: [Float])] = []
 
             let fetchSQL = """
             SELECT id, email_id, content, from_address, subject, date, embedding
@@ -442,7 +448,7 @@ class VectorDatabase: ObservableObject {
             if sqlite3_prepare_v2(db, fetchSQL, -1, &statement, nil) == SQLITE_OK {
                 while sqlite3_step(statement) == SQLITE_ROW {
                     // Safely extract text columns with null checks
-                    guard sqlite3_column_text(statement, 0) != nil,
+                    guard let uuidPtr = sqlite3_column_text(statement, 0),
                           let emailIdPtr = sqlite3_column_text(statement, 1),
                           let contentPtr = sqlite3_column_text(statement, 2),
                           let fromPtr = sqlite3_column_text(statement, 3),
@@ -468,7 +474,7 @@ class VectorDatabase: ObservableObject {
                     var embedding = [Float](repeating: 0, count: floatCount)
                     memcpy(&embedding, blobPointer, Int(blobSize))
 
-                    data.append((id: emailId, from: fromAddress, subject: subject, date: dateString, content: content, embedding: embedding))
+                    data.append((id: emailId, uuid: String(cString: uuidPtr), from: fromAddress, subject: subject, date: dateString, content: content, embedding: embedding))
                 }
             }
             sqlite3_finalize(statement)
@@ -489,7 +495,8 @@ class VectorDatabase: ObservableObject {
                 subject: email.subject,
                 date: email.date,
                 snippet: snippet,
-                score: Double(similarity)
+                score: Double(similarity),
+                emailUUID: email.uuid
             )
 
             scoredResults.append((result: result, score: similarity))
@@ -513,7 +520,7 @@ class VectorDatabase: ObservableObject {
             // Use highlight() for the FTS columns, then get full content from joined table
             let searchSQL = """
             SELECT ev.email_id, ev.content, ev.from_address, ev.subject, ev.date,
-                   highlight(email_fts, 0, '<mark>', '</mark>') as snippet
+                   highlight(email_fts, 0, '<mark>', '</mark>') as snippet, ev.id
             FROM email_fts
             JOIN email_vectors ev ON ev.rowid = email_fts.rowid
             WHERE email_fts MATCH ?
@@ -555,7 +562,8 @@ class VectorDatabase: ObservableObject {
                         subject: subject,
                         date: dateString,
                         snippet: snippet,
-                        score: 1.0
+                        score: 1.0,
+                        emailUUID: sqlite3_column_text(statement, 6).map { String(cString: $0) } ?? ""
                     )
                     results.append(result)
                 }
@@ -603,6 +611,11 @@ class VectorDatabase: ObservableObject {
     /// Direct search through emails without requiring indexing
     /// This is a fallback when emails haven't been indexed yet
     func directSearch(query: String, emails: [Email], limit: Int = 20) -> [SearchResult] {
+        Self.directSearchResults(query: query, emails: emails, limit: limit)
+    }
+
+    /// The direct (no index) keyword search; pure, so it is also unit-tested.
+    static func directSearchResults(query: String, emails: [Email], limit: Int = 20) -> [SearchResult] {
         let queryTerms = query.lowercased().split(separator: " ").map { String($0) }
 
         var scoredResults: [(email: Email, score: Int)] = []
@@ -646,7 +659,8 @@ class VectorDatabase: ObservableObject {
                 subject: item.email.subject,
                 date: item.email.date,
                 snippet: snippet,
-                score: Double(item.score)
+                score: Double(item.score),
+                emailUUID: item.email.id.uuidString
             )
         }
     }
@@ -661,4 +675,7 @@ struct SearchResult: Identifiable {
     let date: String
     let snippet: String
     let score: Double
+    /// The loaded email's UUID (`Email.id`), so an answer can link back to the exact email. `emailId` is the
+    /// Message-ID for indexed rows.
+    var emailUUID: String = ""
 }

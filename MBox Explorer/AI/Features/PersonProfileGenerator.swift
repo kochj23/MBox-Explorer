@@ -34,8 +34,8 @@ class PersonProfileGenerator: ObservableObject {
         let normalizedEmail = emailAddress.lowercased()
 
         // Find all emails involving this person
-        let sentByPerson = emails.filter { $0.from.lowercased().contains(normalizedEmail) }
-        let sentToPerson = emails.filter { $0.to?.lowercased().contains(normalizedEmail) == true }
+        let sentByPerson = emails.filter { PeopleIndex.addresses(in: $0.from).contains { $0.address == normalizedEmail } }
+        let sentToPerson = emails.filter { PeopleIndex.addresses(in: $0.to).contains { $0.address == normalizedEmail } }
         let allRelated = sentByPerson + sentToPerson
 
         guard !allRelated.isEmpty else {
@@ -152,8 +152,8 @@ class PersonProfileGenerator: ObservableObject {
     func quickLookup(email: String, from emails: [Email]) -> QuickPersonInfo {
         let normalizedEmail = email.lowercased()
 
-        let sentByPerson = emails.filter { $0.from.lowercased().contains(normalizedEmail) }
-        let sentToPerson = emails.filter { $0.to?.lowercased().contains(normalizedEmail) == true }
+        let sentByPerson = emails.filter { PeopleIndex.addresses(in: $0.from).contains { $0.address == normalizedEmail } }
+        let sentToPerson = emails.filter { PeopleIndex.addresses(in: $0.to).contains { $0.address == normalizedEmail } }
 
         let name = extractName(from: sentByPerson.first?.from ?? email)
 

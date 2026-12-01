@@ -104,6 +104,10 @@ struct RAGResult {
     let sourcesUsed: [SearchResult]
     let questionType: QuestionType
     let processingTime: TimeInterval
+    /// The sources the answer cites ([n] markers), in citation order.
+    var citations: [AnswerCitation] = []
+    /// false when the built-in answer was used (AI off, unreachable, or the reply was rejected).
+    var usedAI: Bool = true
 }
 
 /// Email Q&A (RAG) and summaries on top of AppAI (NovaAIKit). Keeps the app's prompts, conversation memory and
@@ -204,7 +208,7 @@ class LocalLLM: ObservableObject {
 
     /// Enhanced RAG Pipeline for email Q&A
     /// Returns full RAGResult with debug info
-    func askQuestionRAG(_ question: String, context: [SearchResult], metadata: EmailMetadata? = nil) async -> RAGResult {
+    func askQuestionRAG(_ question: String, context: [SearchResult], metadata: EmailMetadata? = nil, ai: NovaAI? = nil) async -> RAGResult {
         let startTime = Date()
         let questionType = QuestionType.detect(question)
 
@@ -244,71 +248,30 @@ class LocalLLM: ObservableObject {
             """
         }
 
-        // Step 3: Smart routing - adjust context based on question type
-        var contextText: String
-        var sourcesToUse = context
-
+        // Step 3: Smart routing - pick how many sources and how much of each to send. Every source is numbered
+        // [1]…[n] so the answer can cite the exact emails it used.
+        let sourcesToUse = Self.sources(for: questionType, from: context)
+        let contextText: String
         switch questionType {
         case .statistics, .topList, .dateRange:
-            // For statistics questions, metadata is primary, emails are secondary
-            if context.isEmpty {
-                contextText = "(Statistics question - answer from MAILBOX STATISTICS above)"
-            } else {
-                contextText = "SAMPLE EMAILS (for reference):\n" + context.prefix(5).map { result in
-                    "• \(result.from): \"\(result.subject)\" (\(result.date))"
-                }.joined(separator: "\n")
-            }
-            sourcesToUse = Array(context.prefix(5))
-
+            contextText = sourcesToUse.isEmpty
+                ? "(Statistics question - answer from MAILBOX STATISTICS above)"
+                : "SAMPLE EMAILS (for reference):\n" + CitationEngine.numberedContext(sourcesToUse, includeContent: false)
         case .followUp:
-            // For follow-ups, include more context from previous answers
-            if context.isEmpty {
-                contextText = "(Follow-up question - refer to PREVIOUS CONVERSATION above)"
-            } else {
-                contextText = context.prefix(10).map { result in
-                    """
-                    From: \(result.from)
-                    Subject: \(result.subject)
-                    Date: \(result.date)
-                    Content: \(result.snippet)
-                    ---
-                    """
-                }.joined(separator: "\n")
-            }
-
+            contextText = sourcesToUse.isEmpty
+                ? "(Follow-up question - refer to PREVIOUS CONVERSATION above)"
+                : CitationEngine.numberedContext(sourcesToUse)
         case .summary:
-            // For summaries, include more emails
-            contextText = context.prefix(15).map { result in
-                """
-                From: \(result.from)
-                Subject: \(result.subject)
-                Date: \(result.date)
-                Preview: \(String(result.snippet.prefix(150)))
-                ---
-                """
-            }.joined(separator: "\n")
-            sourcesToUse = Array(context.prefix(15))
-
+            contextText = CitationEngine.numberedContext(sourcesToUse, contentLimit: 150)
         case .contentSearch:
-            // For content search, include full snippets
-            if context.isEmpty {
-                contextText = "(No emails matched this search query)"
-            } else {
-                contextText = context.prefix(10).map { result in
-                    """
-                    From: \(result.from)
-                    Subject: \(result.subject)
-                    Date: \(result.date)
-                    Content: \(result.snippet)
-                    ---
-                    """
-                }.joined(separator: "\n")
-            }
-            sourcesToUse = Array(context.prefix(10))
+            contextText = sourcesToUse.isEmpty
+                ? "(No emails matched this search query)"
+                : CitationEngine.numberedContext(sourcesToUse)
         }
 
         // Step 4: Build the full prompt
         let systemPrompt = customSystemPrompt
+        let citationRule = sourcesToUse.isEmpty ? "" : "\n\n" + CitationEngine.instruction
 
         let userPrompt = """
         \(metadataContext)\(conversationContext)RETRIEVED EMAILS:
@@ -316,7 +279,7 @@ class LocalLLM: ObservableObject {
 
         USER QUESTION: \(question)
 
-        Answer based ONLY on the information above. Do not make up any information.
+        Answer based ONLY on the information above. Do not make up any information.\(citationRule)
         """
 
         // Store for debug mode
@@ -327,12 +290,14 @@ class LocalLLM: ObservableObject {
 
         // Step 5: Generate response using AI Backend
         do {
-            let validate = Self.answerValidator(for: questionType, source: userPrompt)
+            let validate = CitationEngine.validator(sourceCount: sourcesToUse.count,
+                                                    base: Self.answerValidator(for: questionType, source: userPrompt))
             let response = try await AppAI.ask(
                 prompt: userPrompt,
                 systemPrompt: systemPrompt,
                 temperature: Self.questionTemperature,
-                validate: validate
+                validate: validate,
+                ai: ai
             )
 
             // Add to conversation history
@@ -356,17 +321,32 @@ class LocalLLM: ObservableObject {
                 systemPromptUsed: systemPrompt,
                 sourcesUsed: sourcesToUse,
                 questionType: questionType,
-                processingTime: Date().timeIntervalSince(startTime)
+                processingTime: Date().timeIntervalSince(startTime),
+                citations: CitationEngine.citations(in: response, sources: sourcesToUse),
+                usedAI: true
             )
         } catch {
+            // Built-in answer: the reason AI was not used, then the matching emails, each cited [n] so they link too.
+            let answer = error.localizedDescription + "\n\nBuilt-in answer (no AI):\n\n" + CitationEngine.builtInAnswer(sourcesToUse)
             return RAGResult(
-                answer: error.localizedDescription + "\n\nBuilt-in answer (no AI):\n\n" + Self.generateBasicAnswer(question, context: context),
+                answer: answer,
                 promptSent: userPrompt,
                 systemPromptUsed: systemPrompt,
                 sourcesUsed: sourcesToUse,
                 questionType: questionType,
-                processingTime: Date().timeIntervalSince(startTime)
+                processingTime: Date().timeIntervalSince(startTime),
+                citations: CitationEngine.citations(in: answer, sources: sourcesToUse),
+                usedAI: false
             )
+        }
+    }
+
+    /// The sources sent for a question type, in the order they are numbered in the prompt.
+    static func sources(for type: QuestionType, from context: [SearchResult]) -> [SearchResult] {
+        switch type {
+        case .statistics, .topList, .dateRange: return Array(context.prefix(5))
+        case .summary: return Array(context.prefix(15))
+        case .followUp, .contentSearch: return Array(context.prefix(10))
         }
     }
 

@@ -37,6 +37,7 @@ class MboxViewModel: ObservableObject {
         var showingEmailComparison = false
         var showingRegexSearch = false
         var showingRedactionTool = false
+        var showingLibrary = false
         var showingThemeSettings = false
         var showOpenPanel = false
         var showExportPanel = false
@@ -68,6 +69,8 @@ class MboxViewModel: ObservableObject {
     @Published var comparisonEmail: Email?
     @Published var layoutMode: WindowStateManager.LayoutMode = WindowStateManager.shared.loadLayoutMode()
     @Published var currentView: ViewMode = .list
+    /// A sidebar view another view asked to switch to (e.g. Ask opening a cited email). ContentView applies and clears it.
+    @Published var sidebarRequest: SidebarItem?
     var loadStartTime: Date?
 
     // Backward-compatible computed properties for existing code
@@ -185,6 +188,8 @@ class MboxViewModel: ObservableObject {
         let subjectLower: String
         let bodyLower: String
         let toLower: String
+        /// Text extracted from this email's attachments (PDF, OCR, Office), when indexed.
+        var attachmentLower: String = ""
     }
     private var searchableEmails: [UUID: SearchableEmail] = [:]
 
@@ -240,13 +245,15 @@ class MboxViewModel: ObservableObject {
     /// Builds pre-computed lowercase text for all emails to speed up search filtering
     private func buildSearchIndex() {
         searchableEmails.removeAll(keepingCapacity: true)
+        let attachmentText = attachmentIndex.texts(for: Set(emails.lazy.filter(\.hasAttachments).map(\.id)))
         for email in emails {
             searchableEmails[email.id] = SearchableEmail(
                 id: email.id,
                 fromLower: email.from.lowercased(),
                 subjectLower: email.subject.lowercased(),
                 bodyLower: email.body.lowercased(),
-                toLower: (email.to ?? "").lowercased()
+                toLower: (email.to ?? "").lowercased(),
+                attachmentLower: attachmentText[email.id]?.lowercased() ?? ""
             )
         }
     }
@@ -261,7 +268,38 @@ class MboxViewModel: ObservableObject {
         }
     }
 
+    var showingLibrary: Bool {
+        get { displayState.showingLibrary }
+        set { displayState.showingLibrary = newValue }
+    }
+
+    /// The library archive currently open (nil when a single file was opened).
+    @Published var currentArchive: LibraryArchive?
+
+    /// Shows a library archive's stored messages (already parsed, so no file is read).
+    func loadArchive(_ archive: LibraryArchive, emails archiveEmails: [Email]) {
+        currentArchive = archive
+        currentFileURL = URL(fileURLWithPath: archive.rootPath)
+        emails = archiveEmails
+        threads = parser.detectThreads(emails: emails)
+        buildSearchIndex()
+        applyFilters()
+        selectedEmail = nil
+        statusMessage = "Opened archive \(archive.name): \(emails.count) emails, \(threads.count) threads"
+        syncWidgetData()
+    }
+
+    /// Where extracted attachment text is read from (tests use a temporary index).
+    var attachmentIndex: AttachmentIndex = .shared
+
+    /// Re-reads indexed attachment text into the search index (after attachment indexing) and re-filters.
+    func refreshAttachmentSearchText() {
+        buildSearchIndex()
+        applyFilters()
+    }
+
     func loadMboxFile(url: URL) async {
+        currentArchive = nil
         isLoading = true
         loadStartTime = Date()
         showingProgressSheet = true
@@ -322,7 +360,8 @@ class MboxViewModel: ObservableObject {
                 if let searchable = searchableEmails[email.id] {
                     return searchable.fromLower.contains(needle) ||
                            searchable.subjectLower.contains(needle) ||
-                           searchable.bodyLower.contains(needle)
+                           searchable.bodyLower.contains(needle) ||
+                           searchable.attachmentLower.contains(needle)
                 }
                 // Fallback if search index not built
                 return email.from.localizedCaseInsensitiveContains(searchText) ||
@@ -559,6 +598,15 @@ class MboxViewModel: ObservableObject {
 
     var isFiltered: Bool {
         hasActiveFilters && filteredEmails.count < emails.count
+    }
+
+    /// Shows `email` in the email list: clears filters that hide it, selects it and switches to All Emails.
+    func reveal(_ email: Email) {
+        if !filteredEmails.contains(where: { $0.id == email.id }) {
+            clearAllFilters()
+        }
+        selectedEmail = email
+        sidebarRequest = .allEmails
     }
 
     func selectNextEmail() {

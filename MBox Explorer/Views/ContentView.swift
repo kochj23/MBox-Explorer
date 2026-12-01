@@ -78,6 +78,9 @@ struct ContentView: View {
                     } else if selectedView == .network {
                         NetworkVisualizationView(emails: viewModel.emails)
                             .navigationSplitViewColumnWidth(min: 600, ideal: 900, max: 1400)
+                    } else if selectedView == .people {
+                        PeopleView(viewModel: viewModel)
+                            .navigationSplitViewColumnWidth(min: 600, ideal: 900, max: 1400)
                     } else if selectedView == .attachments {
                         AttachmentsView(viewModel: viewModel)
                             .navigationSplitViewColumnWidth(min: 300, ideal: 600, max: 900)
@@ -95,7 +98,7 @@ struct ContentView: View {
                         .navigationSplitViewColumnWidth(min: 300, ideal: 400, max: 600)
                     }
                 } detail: {
-                    if selectedView == .ask || selectedView == .network || selectedView == .attachments || selectedView == .analytics || selectedView == .operations {
+                    if selectedView == .ask || selectedView == .network || selectedView == .people || selectedView == .attachments || selectedView == .analytics || selectedView == .operations {
                         // No detail view for these views
                         let title = selectedView == .attachments ? "Select an attachment" :
                                     selectedView == .analytics ? "Analytics Dashboard" : "MBOX Operations"
@@ -118,6 +121,12 @@ struct ContentView: View {
             allowsMultipleSelection: false
         ) { result in
             handleFileSelection(result)
+        }
+        .onChange(of: viewModel.sidebarRequest) { _, request in
+            if let request {
+                selectedView = request
+                viewModel.sidebarRequest = nil
+            }
         }
         .onChange(of: showingExportPicker) { oldValue, newValue in
             if newValue {
@@ -189,6 +198,7 @@ struct ContentView: View {
 enum SidebarItem: String, CaseIterable {
     case allEmails = "All Emails"
     case ask = "Ask AI"
+    case people = "People"
     case network = "Network"
     case attachments = "Attachments"
     case analytics = "Analytics"
@@ -237,13 +247,15 @@ struct SheetsModifier: ViewModifier {
             .sheet(isPresented: $viewModel.showingRedactionTool) {
                 RedactionToolView(viewModel: viewModel, isPresented: $viewModel.showingRedactionTool)
             }
+            .sheet(isPresented: $viewModel.showingLibrary) {
+                LibraryView(viewModel: viewModel, isPresented: $viewModel.showingLibrary)
+            }
             .sheet(isPresented: $viewModel.showingThemeSettings) {
                 ThemeSettingsView(isPresented: $viewModel.showingThemeSettings)
             }
-            // Note: Add DuplicatesView.swift to Xcode project to enable this feature
-            // .sheet(isPresented: $viewModel.showingDuplicates) {
-            //     DuplicatesView(viewModel: viewModel)
-            // }
+            .sheet(isPresented: $viewModel.showingDuplicates) {
+                DuplicatesView(viewModel: viewModel)
+            }
             .alert(alertManager.alertTitle, isPresented: $alertManager.showingAlert) {
                 Button("OK", role: .cancel) { }
                 if !alertManager.detailsText.isEmpty {
