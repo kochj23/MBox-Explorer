@@ -188,6 +188,8 @@ class MboxViewModel: ObservableObject {
         let subjectLower: String
         let bodyLower: String
         let toLower: String
+        /// Text extracted from this email's attachments (PDF, OCR, Office), when indexed.
+        var attachmentLower: String = ""
     }
     private var searchableEmails: [UUID: SearchableEmail] = [:]
 
@@ -243,13 +245,15 @@ class MboxViewModel: ObservableObject {
     /// Builds pre-computed lowercase text for all emails to speed up search filtering
     private func buildSearchIndex() {
         searchableEmails.removeAll(keepingCapacity: true)
+        let attachmentText = attachmentIndex.texts(for: Set(emails.lazy.filter(\.hasAttachments).map(\.id)))
         for email in emails {
             searchableEmails[email.id] = SearchableEmail(
                 id: email.id,
                 fromLower: email.from.lowercased(),
                 subjectLower: email.subject.lowercased(),
                 bodyLower: email.body.lowercased(),
-                toLower: (email.to ?? "").lowercased()
+                toLower: (email.to ?? "").lowercased(),
+                attachmentLower: attachmentText[email.id]?.lowercased() ?? ""
             )
         }
     }
@@ -283,6 +287,15 @@ class MboxViewModel: ObservableObject {
         selectedEmail = nil
         statusMessage = "Opened archive \(archive.name): \(emails.count) emails, \(threads.count) threads"
         syncWidgetData()
+    }
+
+    /// Where extracted attachment text is read from (tests use a temporary index).
+    var attachmentIndex: AttachmentIndex = .shared
+
+    /// Re-reads indexed attachment text into the search index (after attachment indexing) and re-filters.
+    func refreshAttachmentSearchText() {
+        buildSearchIndex()
+        applyFilters()
     }
 
     func loadMboxFile(url: URL) async {
@@ -347,7 +360,8 @@ class MboxViewModel: ObservableObject {
                 if let searchable = searchableEmails[email.id] {
                     return searchable.fromLower.contains(needle) ||
                            searchable.subjectLower.contains(needle) ||
-                           searchable.bodyLower.contains(needle)
+                           searchable.bodyLower.contains(needle) ||
+                           searchable.attachmentLower.contains(needle)
                 }
                 // Fallback if search index not built
                 return email.from.localizedCaseInsensitiveContains(searchText) ||

@@ -21,6 +21,7 @@
 		33E6F022AC874B801FD7F1B9 /* ArchiveLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56EEBE4ECCB3DCE0DFB7760C /* ArchiveLibrary.swift */; };
 		372BFD5E200ECAE22DE0FCBF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 115D4C75DA6C34BE59C9CBB5 /* Assets.xcassets */; };
 		3D6775E92896C02CF56EEFC2 /* SmartForwarder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73151335A5C4EA6609FAC1C8 /* SmartForwarder.swift */; };
+		3D964F9A3909681545F8EF16 /* AttachmentSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C510475FC8A469CD45AD9226 /* AttachmentSearchTests.swift */; };
 		3E4788AFC7EA7101FEC886D5 /* ConversationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01A68F1AFCB3C03DB4465E1 /* ConversationManager.swift */; };
 		40C633640B09694EDE801426 /* ArchiveLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA81353AE517182CA180C8D2 /* ArchiveLibraryTests.swift */; };
 		42C221A89FA3959D7F2E02D7 /* AutoReopenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61A013382254BB6823B1D778 /* AutoReopenTests.swift */; };
@@ -47,6 +48,7 @@
 		A220A54A4EBC2AAB9F8A3CC4 /* BalancedEmbeddingProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FFCCD48A4D88D9C86E4DA13 /* BalancedEmbeddingProvider.swift */; };
 		A8C1E5AF5E6FB76BE85A6A79 /* TimeTravelEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B46A71F0106A905F6218BA /* TimeTravelEngine.swift */; };
 		A9149DF9944F63BE246AB2EF /* EmailSearchAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25ACFE0E46E831D381EB3E35 /* EmailSearchAgent.swift */; };
+		AD8F39D90599A626129FD2FD /* MIMEAttachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CA51808EB94B3160BF4995 /* MIMEAttachments.swift */; };
 		B61AC515BBE5523E15A8AE5F /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BA4837DCC71ECBD7554866 /* WidgetData.swift */; };
 		BA0000000000000000000009 /* LoadBalancerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0000000000000000000009 /* LoadBalancerTests.swift */; };
 		BA0000000000000000000010 /* OpenRouterFailoverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0000000000000000000010 /* OpenRouterFailoverTests.swift */; };
@@ -193,6 +195,7 @@
 		254C3D82E413E5E40929B945 /* AppVersion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
 		25ACFE0E46E831D381EB3E35 /* EmailSearchAgent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EmailSearchAgent.swift; path = AI/Integration/EmailSearchAgent.swift; sourceTree = "<group>"; };
 		2610D3EFB2D5D23FD826606E /* LocalLLM.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AI/LocalLLM.swift; sourceTree = "<group>"; };
+		27CA51808EB94B3160BF4995 /* MIMEAttachments.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MIMEAttachments.swift; sourceTree = "<group>"; };
 		31636134343139632D346639332D346239352D613261612D /* AISettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AISettingsView.swift; sourceTree = "<group>"; };
 		32B46A71F0106A905F6218BA /* TimeTravelEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TimeTravelEngine.swift; path = AI/Advanced/TimeTravelEngine.swift; sourceTree = "<group>"; };
 		33C069D93706A1E5E158C2D2 /* ConversationView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ConversationView.swift; path = Views/ConversationView.swift; sourceTree = "<group>"; };
@@ -230,6 +233,7 @@
 		A5F4CE25F784349CFA39C493 /* MBox ExplorerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "MBox ExplorerTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B6531667EE7C788EA76F5A0F /* PersonaChat.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PersonaChat.swift; path = AI/Advanced/PersonaChat.swift; sourceTree = "<group>"; };
 		BA7B84CBF552BA14933C9B85 /* AutoReopen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AutoReopen.swift; sourceTree = "<group>"; };
+		C510475FC8A469CD45AD9226 /* AttachmentSearchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AttachmentSearchTests.swift; sourceTree = "<group>"; };
 		CA81353AE517182CA180C8D2 /* ArchiveLibraryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ArchiveLibraryTests.swift; sourceTree = "<group>"; };
 		D004E8BC2EB1AA8900304FC0 /* AlertManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertManager.swift; sourceTree = "<group>"; };
 		D004E8BE2EB1AAD300304FC0 /* ErrorDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorDetailsView.swift; sourceTree = "<group>"; };
@@ -357,6 +361,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		29D527EFDC1C1F4B4B0D36F4 /* Attachments */ = {
+			isa = PBXGroup;
+			children = (
+				27CA51808EB94B3160BF4995 /* MIMEAttachments.swift */,
+			);
+			name = Attachments;
+			path = Attachments;
+			sourceTree = "<group>";
+		};
 		54503A623328C982A327062B /* AI */ = {
 			isa = PBXGroup;
 			children = (
@@ -402,6 +415,7 @@
 				4DD11C0365A69B8AACA4D24D /* AIKitAdoptionTests.swift */,
 				DC2768D1F80FEA1B04011DD5 /* CitedAnswerTests.swift */,
 				CA81353AE517182CA180C8D2 /* ArchiveLibraryTests.swift */,
+				C510475FC8A469CD45AD9226 /* AttachmentSearchTests.swift */,
 			);
 			name = "MBox ExplorerTests";
 			path = "MBox ExplorerTests";
@@ -540,6 +554,7 @@
 				7293E3CDEBC8AE4091F8ABC5 /* NovaAPIServer.swift */,
 				589CE50ADAAD51E5E0DCFA4D /* AI */,
 				B5B1C9E6750583BB0086C9C5 /* Library */,
+				29D527EFDC1C1F4B4B0D36F4 /* Attachments */,
 			);
 			path = "MBox Explorer";
 			sourceTree = "<group>";
@@ -865,6 +880,7 @@
 				F29F139D4DAA97B793E849E9 /* AIKitAdoptionTests.swift in Sources */,
 				8D3C1F9DA2CBA49EAFEC0A8C /* CitedAnswerTests.swift in Sources */,
 				40C633640B09694EDE801426 /* ArchiveLibraryTests.swift in Sources */,
+				3D964F9A3909681545F8EF16 /* AttachmentSearchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -994,6 +1010,7 @@
 				5D24598D9A1EB61857B993BD /* CitedAnswer.swift in Sources */,
 				33E6F022AC874B801FD7F1B9 /* ArchiveLibrary.swift in Sources */,
 				7429AB6CBDDD02C5987FA061 /* LibraryView.swift in Sources */,
+				AD8F39D90599A626129FD2FD /* MIMEAttachments.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

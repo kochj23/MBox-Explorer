@@ -215,6 +215,8 @@ class VectorDatabase: ObservableObject {
 
         var processedCount = 0
         var cancelled = false
+        // Text extracted from attachments (when indexed) is searchable in Ask too.
+        let attachmentTexts = AttachmentIndex.shared.texts(for: Set(pending.lazy.filter(\.hasAttachments).map(\.id)))
 
         for batch in batches {
             if indexCancellationRequested { cancelled = true; break }
@@ -261,7 +263,8 @@ class VectorDatabase: ObservableObject {
             for (index, emailData) in emailDataForIndexing.enumerated() {
                 if indexCancellationRequested { cancelled = true; break }
                 let embedding = embeddings.count > index ? embeddings[index] : nil
-                indexEmailSync(emailData.email, embedding: embedding, metadataJSON: emailData.metadataJSON)
+                indexEmailSync(emailData.email, embedding: embedding, metadataJSON: emailData.metadataJSON,
+                               attachmentText: attachmentTexts[emailData.email.id])
 
                 processedCount += 1
                 let progress = Double(processedCount) / Double(pending.count)
@@ -283,7 +286,8 @@ class VectorDatabase: ObservableObject {
     }
 
     /// Synchronously index an email on the serial dbQueue - THREAD SAFE
-    private func indexEmailSync(_ email: Email, embedding: [Float]?, metadataJSON: String) {
+    private func indexEmailSync(_ email: Email, embedding: [Float]?, metadataJSON: String, attachmentText: String? = nil) {
+        let content = attachmentText.map { email.body + "\n\n[Attachment text]\n" + $0 } ?? email.body
         dbQueue.sync {
             let insertSQL = """
             INSERT OR REPLACE INTO email_vectors (id, email_id, content, embedding, from_address, subject, date, metadata)
@@ -297,7 +301,7 @@ class VectorDatabase: ObservableObject {
                 // SQLITE_TRANSIENT tells SQLite to make its own copy immediately
                 sqlite3_bind_text(statement, 1, email.id.uuidString, -1, SQLITE_TRANSIENT)
                 sqlite3_bind_text(statement, 2, email.messageId, -1, SQLITE_TRANSIENT)
-                sqlite3_bind_text(statement, 3, email.body, -1, SQLITE_TRANSIENT)
+                sqlite3_bind_text(statement, 3, content, -1, SQLITE_TRANSIENT)
 
                 // Store embedding as BLOB
                 if let embedding = embedding {

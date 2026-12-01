@@ -15,6 +15,12 @@ struct AttachmentsView: View {
     @State private var sortOrder: AttachmentManager.SortOrder = .ascending
     @State private var selectedAttachments: Set<UUID> = []
     @State private var showingExportDialog = false
+    @ObservedObject private var searcher = AttachmentSearcher.shared
+
+    /// Matches inside attachment contents (PDF text, OCR, Office), once attachment text is indexed.
+    var contentHits: [AttachmentSearchResult] {
+        searchText.count < 2 ? [] : Array(searcher.search(query: searchText, in: viewModel.emails).prefix(50))
+    }
 
     var allAttachments: [AttachmentManager.ExtendedAttachmentInfo] {
         AttachmentManager.extractAllAttachments(from: viewModel.emails)
@@ -37,7 +43,7 @@ struct AttachmentsView: View {
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
-                    TextField("Search attachments...", text: $searchText)
+                    TextField("Search attachment names and contents...", text: $searchText)
                         .textFieldStyle(.plain)
                     if !searchText.isEmpty {
                         Button {
@@ -52,6 +58,8 @@ struct AttachmentsView: View {
                 .padding(8)
                 .background(Color(NSColor.controlBackgroundColor))
                 .cornerRadius(8)
+
+                attachmentTextBar
 
                 // Category picker
                 Picker("Category", selection: $selectedCategory) {
@@ -95,6 +103,10 @@ struct AttachmentsView: View {
             }
             .padding()
 
+            if !contentHits.isEmpty {
+                contentHitsSection
+            }
+
             // Column headers
             AttachmentColumnHeaders(sortField: $sortField, sortOrder: $sortOrder)
 
@@ -125,7 +137,7 @@ struct AttachmentsView: View {
 
                                 Button {
                                     // Jump to email containing this attachment
-                                    viewModel.selectedEmail = info.email
+                                    viewModel.reveal(info.email)
                                 } label: {
                                     Label("Show in Email", systemImage: "envelope")
                                 }
@@ -152,6 +164,61 @@ struct AttachmentsView: View {
         }
     }
 
+    private var attachmentTextBar: some View {
+        HStack(spacing: 8) {
+            if searcher.isIndexing {
+                ProgressView(value: searcher.indexProgress).frame(width: 160)
+                Text("Reading attachments… \(searcher.indexedAttachments) with text").font(.caption)
+                Button("Stop") { searcher.cancel() }.controlSize(.small)
+            } else {
+                Button {
+                    Task {
+                        await searcher.indexAttachments(from: viewModel.emails)
+                        viewModel.refreshAttachmentSearchText()
+                    }
+                } label: {
+                    Label("Index Attachment Text", systemImage: "doc.text.magnifyingglass")
+                }
+                .controlSize(.small)
+                .help("Extract text from PDFs, images (on-device OCR), Word, Excel, PowerPoint and RTF attachments so the email search and Ask can find it")
+                Text(searcher.lastSummary.isEmpty ? "PDF, OCR for images, Office and RTF — all on this Mac." : searcher.lastSummary)
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+    }
+
+    private var contentHitsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Inside attachments (\(contentHits.count))").font(.caption.weight(.semibold)).foregroundColor(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(contentHits) { hit in
+                        Button {
+                            if let email = viewModel.emails.first(where: { $0.id == hit.emailId }) { viewModel.reveal(email) }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Image(systemName: "doc.text.magnifyingglass").foregroundColor(.accentColor)
+                                    Text(hit.filename).font(.caption.weight(.semibold))
+                                    Text("in “\(hit.emailSubject)” from \(hit.emailFrom)").font(.caption2).foregroundColor(.secondary).lineLimit(1)
+                                }
+                                Text(hit.snippet).font(.caption2).foregroundColor(.secondary).lineLimit(2)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(6)
+                            .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor)))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .frame(maxHeight: 180)
+        }
+        .padding(.horizontal)
+        .padding(.bottom, 8)
+    }
+
     private func toggleSelection(_ id: UUID) {
         if selectedAttachments.contains(id) {
             selectedAttachments.remove(id)
@@ -173,8 +240,9 @@ struct AttachmentsView: View {
                 let attachmentsToExport = filteredAttachments.filter { selectedAttachments.contains($0.id) }
                 do {
                     try AttachmentManager.exportAttachments(attachmentsToExport, to: url)
+                    let written = try AttachmentManager.exportFiles(attachmentsToExport, to: url)
                     selectedAttachments.removeAll()
-                    viewModel.statusMessage = "Exported \(attachmentsToExport.count) attachments"
+                    viewModel.statusMessage = "Exported \(written) of \(attachmentsToExport.count) attachments (and a manifest)"
                 } catch {
                     viewModel.statusMessage = "Error exporting attachments: \(error.localizedDescription)"
                 }
@@ -183,6 +251,22 @@ struct AttachmentsView: View {
     }
 
     private func exportSingleAttachment(_ info: AttachmentManager.ExtendedAttachmentInfo) {
+        if let decoded = AttachmentManager.decoded(info) {
+            let panel = NSSavePanel()
+            panel.canCreateDirectories = true
+            panel.nameFieldStringValue = decoded.safeFilename
+            panel.message = "Save attachment"
+            panel.begin { response in
+                guard response == .OK, let url = panel.url else { return }
+                do {
+                    try decoded.data.write(to: url, options: .atomic)
+                    viewModel.statusMessage = "Saved \(decoded.safeFilename)"
+                } catch {
+                    viewModel.statusMessage = "Error saving: \(error.localizedDescription)"
+                }
+            }
+            return
+        }
         let panel = NSSavePanel()
         panel.canCreateDirectories = true
         panel.nameFieldStringValue = "\(info.filename).txt"
@@ -202,7 +286,7 @@ struct AttachmentsView: View {
                     if let date = info.emailDate {
                         content += "  Date: \(date.formatted())\n"
                     }
-                    content += "\nNote: Actual attachment data is not stored in MBOX metadata.\n"
+                    content += "\nNote: the attachment's data could not be decoded from this message.\n"
                     content += "This file contains information about the attachment only.\n"
 
                     try content.write(to: url, atomically: true, encoding: .utf8)
