@@ -224,3 +224,40 @@ final class MailboxCacheTests: XCTestCase {
                         "first load must write the cache so a reopen hits it instead of re-parsing")
     }
 }
+
+/// Multipart attachments were never listed: one greedy regex spanned the whole message from the
+/// top-level multipart header and the match was then dropped as "multipart".
+final class MultipartAttachmentTests: XCTestCase {
+    func testListsEachAttachmentOfAMultipartMessage() async throws {
+        let mbox = """
+        From a@example.com Mon Nov 10 09:12:00 2026
+        From: A <a@example.com>
+        Subject: Two files
+        Content-Type: multipart/mixed; boundary="B"
+
+        --B
+        Content-Type: text/plain; charset=utf-8
+
+        See attached.
+        --B
+        Content-Type: text/plain; name="notes.txt"
+        Content-Disposition: attachment; filename="notes.txt"
+
+        hello
+        --B
+        Content-Type: application/pdf; name="plan.pdf"
+        Content-Disposition: attachment; filename="plan.pdf"
+        Content-Transfer-Encoding: base64
+
+        JVBERi0xLjMK
+        --B--
+
+        """
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("multipart-\(UUID()).mbox")
+        try mbox.write(to: url, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let emails = try await MboxParser().parse(fileURL: url)
+        XCTAssertEqual(emails.first?.attachments?.map(\.filename), ["notes.txt", "plan.pdf"])
+        XCTAssertEqual(emails.first?.attachments?.last?.contentType, "application/pdf")
+    }
+}

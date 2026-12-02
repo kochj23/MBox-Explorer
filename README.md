@@ -26,9 +26,9 @@ Written by Jordan Koch.
 
 A narrated tour of MBox Explorer (Nova's AI voice; all data on screen is synthetic sample data).
 
-**[MBox Explorer: search, map and ask your email archive](https://www.youtube.com/watch?v=23R1qVRztFQ)**
+**[MBox Explorer 2.5: search inside email attachments and ask your archive, with citations](https://www.youtube.com/watch?v=31Wi81pjh4w)**
 
-<a href="https://www.youtube.com/watch?v=23R1qVRztFQ"><img src="https://img.youtube.com/vi/23R1qVRztFQ/hqdefault.jpg" width="640" alt="MBox Explorer: search, map and ask your email archive"></a>
+<a href="https://www.youtube.com/watch?v=31Wi81pjh4w"><img src="https://img.youtube.com/vi/31Wi81pjh4w/hqdefault.jpg" width="640" alt="MBox Explorer 2.5: search inside email attachments and ask your archive, with citations"></a>
 
 <!-- watch-it-play:end -->
 

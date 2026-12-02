@@ -18,7 +18,8 @@ final class MailboxCache {
     static let shared = MailboxCache()
 
     /// Bump when the Email model or envelope format changes to invalidate all caches.
-    static let schemaVersion = 1
+    /// 2: MboxParser now lists multipart attachments (v1 caches were parsed without them).
+    static let schemaVersion = 2
 
     /// Directory holding the cache files. Injectable so tests stay hermetic.
     let directory: URL

@@ -161,36 +161,31 @@ class MboxParser: ObservableObject {
     private func extractAttachments(from chunk: String) -> [AttachmentInfo] {
         var attachments: [AttachmentInfo] = []
 
-        // Look for Content-Type headers with filename
-        let pattern = #"Content-Type:\s*([^;\n]+)(?:.*name=\"([^\"]+)\"|.*filename=\"([^\"]+)\")"#
-        let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators])
-
+        // Each MIME part: its Content-Type, then name=/filename= from the SAME header block (up to the blank line).
+        // (The old single regex used a greedy .* across lines: it matched once, from the top-level multipart header to
+        // the last name= in the message, and that one match was then dropped as "multipart", so nothing was listed.)
+        guard let typeRegex = try? NSRegularExpression(pattern: #"(?im)^Content-Type:\s*([^;\r\n]+)"#),
+              let nameRegex = try? NSRegularExpression(pattern: #"(?i)(?<![a-z-])(?:file)?name\*?=\s*"?([^"\r\n;]+)"?"#) else {
+            return attachments
+        }
         let nsString = chunk as NSString
-        let matches = regex?.matches(in: chunk, options: [], range: NSRange(location: 0, length: nsString.length)) ?? []
-
-        for match in matches {
-            if match.numberOfRanges >= 2 {
-                let contentType = nsString.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespaces)
-
-                // Get filename from either name= or filename=
-                var filename = ""
-                if match.numberOfRanges >= 3, match.range(at: 2).location != NSNotFound {
-                    filename = nsString.substring(with: match.range(at: 2))
-                } else if match.numberOfRanges >= 4, match.range(at: 3).location != NSNotFound {
-                    filename = nsString.substring(with: match.range(at: 3))
-                }
-
-                if !filename.isEmpty && !contentType.contains("multipart") {
-                    // Try to estimate size from base64 content if present
-                    let size = estimateAttachmentSize(contentType: contentType, in: chunk)
-
-                    attachments.append(AttachmentInfo(
-                        filename: filename,
-                        contentType: contentType,
-                        size: size
-                    ))
-                }
-            }
+        for match in typeRegex.matches(in: chunk, range: NSRange(location: 0, length: nsString.length)) {
+            let contentType = nsString.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespaces)
+            guard !contentType.lowercased().hasPrefix("multipart") else { continue }
+            let rest = NSRange(location: match.range.location, length: nsString.length - match.range.location)
+            let headerEnd = ["\n\n", "\r\n\r\n"].map { nsString.range(of: $0, range: rest).location }
+                .filter { $0 != NSNotFound }.min() ?? nsString.length
+            let header = nsString.substring(with: NSRange(location: match.range.location, length: headerEnd - match.range.location))
+                .replacingOccurrences(of: "\r", with: "")
+            let hns = header as NSString
+            guard let name = nameRegex.firstMatch(in: header, range: NSRange(location: 0, length: hns.length)) else { continue }
+            let filename = hns.substring(with: name.range(at: 1)).trimmingCharacters(in: .whitespaces)
+            guard !filename.isEmpty else { continue }
+            attachments.append(AttachmentInfo(
+                filename: filename,
+                contentType: contentType,
+                size: estimateAttachmentSize(contentType: contentType, in: chunk)
+            ))
         }
 
         return attachments
