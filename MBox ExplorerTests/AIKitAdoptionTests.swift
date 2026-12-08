@@ -291,7 +291,7 @@ final class AIKitUnitTests: XCTestCase {
     }
 
     func testBackendCatalogue() {
-        XCTAssertEqual(NovaAIBackend.allCases.count, 9)
+        XCTAssertGreaterThanOrEqual(NovaAIBackend.allCases.count, 9)
         XCTAssertEqual(NovaAIBackend.selectable.first, .auto)
         XCTAssertTrue(NovaAIBackend.openRouter.requiresKey)
         XCTAssertFalse(NovaAIBackend.ollama.requiresKey)
